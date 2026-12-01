@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Pegawai - SIMPEG Bank Nusantara Sejahtera</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .form-section-heading {
+            margin: 18px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #cbd5e1;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1d4ed8;
+            text-transform: uppercase;
+        }
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <h2>SIMPEG BANK</h2>
+            <p class="subtitle">Bank Nusantara Sejahtera</p>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Dashboard</a></li>
+                    <li><a href="pegawai.html">Data Pegawai</a></li>
+                    <li><a href="tambah-pegawai.html" class="active">Tambah Pegawai</a></li>
+                    <li><a href="absensi.html">Absensi & Shift</a></li>
+                    <li><a href="login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <h1>Tambah Pegawai Baru Bank</h1>
+                <div class="user-info">Admin Human Capital</div>
+            </header>
+
+            <section class="content-box">
+                <div class="box-header">
+                    <h2>Formulir Data Personil & Profil Pegawai Bank</h2>
+                    <a href="pegawai.html" class="btn">Kembali</a>
+                </div>
+
+                <form id="formTambahPegawai">
+                    <div class="form-section-heading">1. Data Personil</div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="nip">NIP (Otomatis)</label>
+                            <input type="text" id="nip" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nama">Nama Lengkap & Gelar</label>
+                            <input type="text" id="nama" placeholder="Contoh: Clara Bella, S.E." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="jk">Jenis Kelamin</label>
+                            <select id="jk" required>
+                                <option value="Perempuan">Perempuan</option>
+                                <option value="Laki-laki">Laki-laki</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ttl">Tempat, Tanggal Lahir</label>
+                            <input type="text" id="ttl" placeholder="Contoh: Jakarta, 15-05-1996" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="telp">No. Telepon / WhatsApp</label>
+                            <input type="text" id="telp" placeholder="Contoh: 0812-3456-7899" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Resmi Bank</label>
+                            <input type="email" id="email" placeholder="Contoh: clara.bella@banknusantara.co.id" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alamat">Alamat Domisili</label>
+                        <input type="text" id="alamat" placeholder="Contoh: Jl. Jend. Sudirman Kav. 24, Jakarta Selatan" required>
+                    </div>
+
+                    <div class="form-section-heading">2. Profil Khusus Kepegawaian Bank</div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="jabatan">Jabatan</label>
+                            <input type="text" id="jabatan" placeholder="Contoh: Teller / Customer Service / Credit Analyst" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="unit">Unit / Divisi</label>
+                            <select id="unit" required>
+                                <option value="Layanan Nasabah & Teller">Layanan Nasabah & Teller</option>
+                                <option value="Operasional Cabang Utama">Operasional Cabang Utama</option>
+                                <option value="Divisi Kredit & Pembiayaan">Divisi Kredit & Pembiayaan</option>
+                                <option value="Kredit Komersial & UKM">Kredit Komersial & UKM</option>
+                                <option value="Wealth Management">Wealth Management</option>
+                                <option value="Treasury & Pasar Uang">Treasury & Pasar Uang</option>
+                                <option value="Kepatuhan & Risiko">Kepatuhan & Risiko</option>
+                                <option value="IT Banking & Infrastruktur">IT Banking & Infrastruktur</option>
+                                <option value="Digital Banking">Digital Banking</option>
+                                <option value="Audit Internal">Audit Internal</option>
+                                <option value="Akuntansi & Keuangan">Akuntansi & Keuangan</option>
+                                <option value="Human Capital">Human Capital</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pendidikan">Pendidikan Terakhir</label>
+                            <input type="text" id="pendidikan" placeholder="Contoh: S1 Akuntansi / S1 Manajemen" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="noStr">No. Sertifikasi Profesi / Lisensi</label>
+                            <input type="text" id="noStr" placeholder="Contoh: LSP-PBK-2026-1051 atau BSMR-MR2" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="kompetensi">Spesialisasi / Kompetensi Utama</label>
+                            <input type="text" id="kompetensi" placeholder="Contoh: Transaksi Kas, Layanan Nasabah & Kepatuhan OJK" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="shift">Jadwal Shift Utama</label>
+                            <select id="shift" required>
+                                <option value="Pagi / Operasional (07.30 - 15.30)">Pagi / Operasional (07.30 - 15.30)</option>
+                                <option value="Siang / Layanan Sore (12.00 - 20.00)">Siang / Layanan Sore (12.00 - 20.00)</option>
+                                <option value="Malam / Infrastruktur & Security (20.00 - 07.30)">Malam / Infrastruktur & Security (20.00 - 07.30)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tglGabung">Tanggal Bergabung</label>
+                            <input type="text" id="tglGabung" placeholder="Contoh: 30 November 2026" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="status">Status Kepegawaian</label>
+                            <select id="status" required>
+                                <option value="Tetap">Tetap</option>
+                                <option value="Kontrak">Kontrak</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">Simpan Data Pegawai</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "simpeg_bank_pegawai_v1";
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const daftar = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            const nextNum = (daftar.length > 0 ? daftar.length : 50) + 1;
+            document.getElementById("nip").value = "BNK-" + String(nextNum).padStart(3, "0");
+
+            document.getElementById("formTambahPegawai").addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const pegawaiBaru = {
+                    nip: document.getElementById("nip").value.trim(),
+                    nama: document.getElementById("nama").value.trim(),
+                    jk: document.getElementById("jk").value,
+                    ttl: document.getElementById("ttl").value.trim(),
+                    telp: document.getElementById("telp").value.trim(),
+                    email: document.getElementById("email").value.trim(),
+                    alamat: document.getElementById("alamat").value.trim(),
+                    jabatan: document.getElementById("jabatan").value.trim(),
+                    unit: document.getElementById("unit").value,
+                    pendidikan: document.getElementById("pendidikan").value.trim(),
+                    noStr: document.getElementById("noStr").value.trim(),
+                    kompetensi: document.getElementById("kompetensi").value.trim(),
+                    shift: document.getElementById("shift").value,
+                    tglGabung: document.getElementById("tglGabung").value.trim(),
+                    status: document.getElementById("status").value
+                };
+
+                daftar.push(pegawaiBaru);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(daftar));
+
+                alert("Data personil & profil " + pegawaiBaru.nama + " berhasil disimpan! Total pegawai bank: " + daftar.length);
+                window.location.href = "pegawai.html";
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pegawai & Profil - SIMPEG Bank Nusantara Sejahtera</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .search-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .filter-select {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #ffffff;
+            color: #1e293b;
+            max-width: 260px;
+        }
+        .btn-detail {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-detail:hover {
+            background: #dbeafe;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 24px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Modal Profil & Data Personil */
+        .profile-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        .profile-overlay.hidden {
+            display: none;
+        }
+        .profile-modal {
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px 28px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.28);
+            box-sizing: border-box;
+        }
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+        .profile-header h3 {
+            margin: 0 0 4px;
+            font-size: 20px;
+            color: #0f172a;
+        }
+        .profile-header p {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+        .btn-close-modal {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            color: #334155;
+        }
+        .btn-close-modal:hover {
+            background: #e2e8f0;
+        }
+        .profile-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1d4ed8;
+            margin: 16px 0 10px;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px 18px;
+        }
+        .profile-item {
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .profile-item span {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+        .profile-item strong {
+            font-size: 13.5px;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <h2>SIMPEG BANK</h2>
+            <p class="subtitle">Bank Nusantara Sejahtera</p>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Dashboard</a></li>
+                    <li><a href="pegawai.html" class="active">Data Pegawai</a></li>
+                    <li><a href="tambah-pegawai.html">Tambah Pegawai</a></li>
+                    <li><a href="absensi.html">Absensi & Shift</a></li>
+                    <li><a href="login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <h1>Data Seluruh Pegawai Bank</h1>
+                <div class="user-info">Admin Human Capital</div>
+            </header>
+
+            <section class="content-box">
+                <div class="box-header">
+                    <h2 id="judulDaftarPegawai">Daftar Pegawai Aktif (50 Pegawai)</h2>
+                    <a href="tambah-pegawai.html" class="btn">+ Tambah Pegawai</a>
+                </div>
+
+                <!-- Objek Pencarian & Filter -->
+                <div class="search-toolbar">
+                    <input
+                        type="text"
+                        id="inputCariPegawai"
+                        class="search-input"
+                        placeholder="Cari NIP, nama, jabatan, unit/cabang, No. Sertifikasi, atau kompetensi..."
+                    />
+                    <select id="filterUnit" class="filter-select">
+                        <option value="">Semua Unit / Divisi</option>
+                        <option value="Layanan Nasabah & Teller">Layanan Nasabah & Teller</option>
+                        <option value="Operasional Cabang Utama">Operasional Cabang Utama</option>
+                        <option value="Divisi Kredit & Pembiayaan">Divisi Kredit & Pembiayaan</option>
+                        <option value="Kredit Komersial & UKM">Kredit Komersial & UKM</option>
+                        <option value="Wealth Management">Wealth Management</option>
+                        <option value="Treasury & Pasar Uang">Treasury & Pasar Uang</option>
+                        <option value="Kepatuhan & Risiko">Kepatuhan & Risiko</option>
+                        <option value="IT Banking & Infrastruktur">IT Banking & Infrastruktur</option>
+                        <option value="Digital Banking">Digital Banking</option>
+                        <option value="Audit Internal">Audit Internal</option>
+                        <option value="Akuntansi & Keuangan">Akuntansi & Keuangan</option>
+                        <option value="Human Capital">Human Capital</option>
+                        <option value="Operasional & kliring">Operasional & kliring</option>
+                        <option value="Umum & Logistik">Umum & Logistik</option>
+                        <option value="Pengamanan & K3">Pengamanan & K3</option>
+                    </select>
+                    <select id="filterStatus" class="filter-select">
+                        <option value="">Semua Status</option>
+                        <option value="Tetap">Tetap</option>
+                        <option value="Kontrak">Kontrak</option>
+                    </select>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NIP</th>
+                            <th>Nama Lengkap</th>
+                            <th>Jenis Kelamin</th>
+                            <th>Jabatan</th>
+                            <th>Unit / Divisi</th>
+                            <th>No. Telepon</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPegawai"></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Data Personil & Profil Khusus -->
+    <div id="profileOverlay" class="profile-overlay hidden">
+        <div class="profile-modal">
+            <div class="profile-header">
+                <div>
+                    <h3 id="modalNama">Nama Pegawai</h3>
+                    <p id="modalSubjudul">NIP • Jabatan • Unit Kerja</p>
+                </div>
+                <button type="button" id="btnCloseProfile" class="btn-close-modal" title="Tutup">&times;</button>
+            </div>
+
+            <div class="profile-section-title">A. Data Personil</div>
+            <div class="profile-grid">
+                <div class="profile-item"><span>NIP</span><strong id="detNip">-</strong></div>
+                <div class="profile-item"><span>Jenis Kelamin</span><strong id="detJk">-</strong></div>
+                <div class="profile-item"><span>Tempat, Tanggal Lahir</span><strong id="detTtl">-</strong></div>
+                <div class="profile-item"><span>No. Telepon / WhatsApp</span><strong id="detTelp">-</strong></div>
+                <div class="profile-item"><span>Email Resmi</span><strong id="detEmail">-</strong></div>
+                <div class="profile-item"><span>Alamat Domisili</span><strong id="detAlamat">-</strong></div>
+            </div>
+
+            <div class="profile-section-title">B. Profil Khusus Kepegawaian Bank</div>
+            <div class="profile-grid">
+                <div class="profile-item"><span>Unit Kerja / Divisi</span><strong id="detUnit">-</strong></div>
+                <div class="profile-item"><span>Jabatan Struktural / Fungsional</span><strong id="detJabatan">-</strong></div>
+                <div class="profile-item"><span>Pendidikan Terakhir</span><strong id="detPendidikan">-</strong></div>
+                <div class="profile-item"><span>No. Sertifikasi Profesi / Lisensi</span><strong id="detStr">-</strong></div>
+                <div class="profile-item"><span>Spesialisasi / Kompetensi</span><strong id="detKompetensi">-</strong></div>
+                <div class="profile-item"><span>Shift Utama & Tgl Bergabung</span><strong id="detShiftGabung">-</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "simpeg_bank_pegawai_v1";
+        const LOGIN_KEY = "simpeg_bank_login_v1";
+
+        const base50 = [
+            { nip: "BNK-001", nama: "Putri Gracia, S.E., M.B.A.", jk: "Perempuan", jabatan: "Relationship Manager Priority", unit: "Wealth Management", telp: "0812-3456-7890", status: "Tetap" },
+            { nip: "BNK-002", nama: "Ledy Oktavia, S.Ak.", jk: "Perempuan", jabatan: "Senior Teller", unit: "Layanan Nasabah & Teller", telp: "0857-9270-0930", status: "Tetap" },
+            { nip: "BNK-003", nama: "Odi Kase, S.Kom.", jk: "Laki-laki", jabatan: "Core Banking Engineer", unit: "IT Banking & Infrastruktur", telp: "0812-3456-7811", status: "Kontrak" },
+            { nip: "BNK-004", nama: "Maria Goreti, S.E.", jk: "Perempuan", jabatan: "Customer Service Officer", unit: "Layanan Nasabah & Teller", telp: "0821-4455-6677", status: "Tetap" },
+            { nip: "BNK-005", nama: "Yohanes Bosco, S.E.", jk: "Laki-laki", jabatan: "Credit Analyst", unit: "Divisi Kredit & Pembiayaan", telp: "0852-9988-7766", status: "Kontrak" },
+            { nip: "BNK-006", nama: "Hendra Wijaya, S.E., M.M.", jk: "Laki-laki", jabatan: "Branch Operations Manager", unit: "Operasional Cabang Utama", telp: "0813-2201-4410", status: "Tetap" },
+            { nip: "BNK-007", nama: "Ratna Kusuma, S.H., M.Kn.", jk: "Perempuan", jabatan: "Legal & Compliance Officer", unit: "Kepatuhan & Risiko", telp: "0812-8810-3321", status: "Tetap" },
+            { nip: "BNK-008", nama: "Sari Lestari, S.Ak.", jk: "Perempuan", jabatan: "Teller", unit: "Layanan Nasabah & Teller", telp: "0853-4190-2214", status: "Tetap" },
+            { nip: "BNK-009", nama: "Budi Saputra, S.E.", jk: "Laki-laki", jabatan: "Commercial Account Officer", unit: "Kredit Komersial & UKM", telp: "0821-7730-9182", status: "Kontrak" },
+            { nip: "BNK-010", nama: "Mega Puspita, S.E.", jk: "Perempuan", jabatan: "Customer Service Officer", unit: "Layanan Nasabah & Teller", telp: "0813-5509-1287", status: "Tetap" },
+            { nip: "BNK-011", nama: "Dimas Pratama, S.E., CFA", jk: "Laki-laki", jabatan: "Treasury Dealer", unit: "Treasury & Pasar Uang", telp: "0822-3019-4482", status: "Tetap" },
+            { nip: "BNK-012", nama: "Rina Nugroho, S.Ak.", jk: "Perempuan", jabatan: "Loan Administration Staff", unit: "Divisi Kredit & Pembiayaan", telp: "0856-8812-3094", status: "Kontrak" },
+            { nip: "BNK-013", nama: "Fajar Hidayat, S.E., CIA", jk: "Laki-laki", jabatan: "Internal Auditor", unit: "Audit Internal", telp: "0812-9043-1128", status: "Tetap" },
+            { nip: "BNK-014", nama: "Wulan Maharani, S.Kom.", jk: "Perempuan", jabatan: "IT Security & Fraud Analyst", unit: "IT Banking & Infrastruktur", telp: "0857-3319-8840", status: "Kontrak" },
+            { nip: "BNK-015", nama: "Agung Kurniawan, S.E.", jk: "Laki-laki", jabatan: "Clearing & Settlement Officer", unit: "Operasional & kliring", telp: "0821-6094-7712", status: "Tetap" },
+            { nip: "BNK-016", nama: "Nadia Setyawati, S.Psi.", jk: "Perempuan", jabatan: "Human Capital Partner", unit: "Human Capital", telp: "0813-7741-2095", status: "Kontrak" },
+            { nip: "BNK-017", nama: "Taufik Ramadhan, S.E., Ak.", jk: "Laki-laki", jabatan: "Financial & Accounting Officer", unit: "Akuntansi & Keuangan", telp: "0852-1190-6634", status: "Tetap" },
+            { nip: "BNK-018", nama: "Yanti Anggraini, S.E.", jk: "Perempuan", jabatan: "Teller", unit: "Layanan Nasabah & Teller", telp: "0812-4490-8821", status: "Tetap" },
+            { nip: "BNK-019", nama: "Rizky Permana, S.E.", jk: "Laki-laki", jabatan: "Credit Recovery Officer", unit: "Kredit Komersial & UKM", telp: "0858-2041-9930", status: "Kontrak" },
+            { nip: "BNK-020", nama: "Ayu Utami, S.E.", jk: "Perempuan", jabatan: "Priority Banker", unit: "Wealth Management", telp: "0823-9104-5529", status: "Tetap" },
+            { nip: "BNK-021", nama: "Wahyu Santoso", jk: "Laki-laki", jabatan: "General Affairs & Logistic Staff", unit: "Umum & Logistik", telp: "0812-6671-3048", status: "Kontrak" },
+            { nip: "BNK-022", nama: "Melani Susanti", jk: "Perempuan", jabatan: "Branch Service Support", unit: "Operasional Cabang Utama", telp: "0857-4902-1183", status: "Kontrak" },
+            { nip: "BNK-023", nama: "Dian Pratiwi, S.E.", jk: "Perempuan", jabatan: "Trade Finance Specialist", unit: "Treasury & Pasar Uang", telp: "0821-8840-2261", status: "Tetap" },
+            { nip: "BNK-024", nama: "Arif Rahman", jk: "Laki-laki", jabatan: "Banking Security Officer", unit: "Pengamanan & K3", telp: "0813-3098-7745", status: "Tetap" },
+            { nip: "BNK-025", nama: "Citra Wulandari, S.Ak.", jk: "Perempuan", jabatan: "AML & KYC Analyst", unit: "Kepatuhan & Risiko", telp: "0852-7741-9023", status: "Kontrak" },
+            { nip: "BNK-026", nama: "Bayu Laksono, S.E., M.M.", jk: "Laki-laki", jabatan: "Senior Credit Analyst", unit: "Divisi Kredit & Pembiayaan", telp: "0812-1908-4456", status: "Tetap" },
+            { nip: "BNK-027", nama: "Putri Handayani, S.E.", jk: "Perempuan", jabatan: "Customer Service Officer", unit: "Layanan Nasabah & Teller", telp: "0856-9012-3347", status: "Tetap" },
+            { nip: "BNK-028", nama: "Eko Prasetyo, S.Kom.", jk: "Laki-laki", jabatan: "ATM & EDC Support Engineer", unit: "IT Banking & Infrastruktur", telp: "0822-6619-0084", status: "Kontrak" },
+            { nip: "BNK-029", nama: "Kevin Wijaya, S.E.", jk: "Laki-laki", jabatan: "Corporate Relationship Manager", unit: "Kredit Komersial & UKM", telp: "0813-8821-5509", status: "Tetap" },
+            { nip: "BNK-030", nama: "Dewi Kartika, S.Ak.", jk: "Perempuan", jabatan: "Teller", unit: "Layanan Nasabah & Teller", telp: "0857-1102-8849", status: "Kontrak" },
+            { nip: "BNK-031", nama: "Ilham Mahendra, S.Kom.", jk: "Laki-laki", jabatan: "Data & Digital Banking Analyst", unit: "Digital Banking", telp: "0821-3349-1120", status: "Tetap" },
+            { nip: "BNK-032", nama: "Siti Rahmawati, S.E.", jk: "Perempuan", jabatan: "Branch Operations Staff", unit: "Operasional Cabang Utama", telp: "0812-7710-9943", status: "Tetap" },
+            { nip: "BNK-033", nama: "Bagus Firmansyah, S.E.", jk: "Laki-laki", jabatan: "Consumer Loan Officer", unit: "Divisi Kredit & Pembiayaan", telp: "0853-9901-4428", status: "Kontrak" },
+            { nip: "BNK-034", nama: "Nurul Hidayah, S.Ak.", jk: "Perempuan", jabatan: "Risk Management Analyst", unit: "Kepatuhan & Risiko", telp: "0823-4410-8872", status: "Tetap" },
+            { nip: "BNK-035", nama: "Rendi Setiawan", jk: "Laki-laki", jabatan: "Banking Security Officer", unit: "Pengamanan & K3", telp: "0812-5541-2290", status: "Kontrak" },
+            { nip: "BNK-036", nama: "Lina Marlina, S.E.", jk: "Perempuan", jabatan: "Remittance & Kliring Officer", unit: "Operasional & kliring", telp: "0857-6620-3381", status: "Tetap" },
+            { nip: "BNK-037", nama: "Anisa Rahma, S.E., M.Ak.", jk: "Perempuan", jabatan: "Senior Internal Auditor", unit: "Audit Internal", telp: "0813-1129-6604", status: "Tetap" },
+            { nip: "BNK-038", nama: "Dodi Ardiansyah", jk: "Laki-laki", jabatan: "General Affairs & Logistic Staff", unit: "Umum & Logistik", telp: "0821-9087-3312", status: "Kontrak" },
+            { nip: "BNK-039", nama: "Maya Oktaviani, S.E.", jk: "Perempuan", jabatan: "Teller", unit: "Layanan Nasabah & Teller", telp: "0852-4419-7708", status: "Tetap" },
+            { nip: "BNK-040", nama: "Galih Prakoso, S.E.", jk: "Laki-laki", jabatan: "Tax & Budget Staff", unit: "Akuntansi & Keuangan", telp: "0812-3380-1194", status: "Tetap" },
+            { nip: "BNK-041", nama: "Klara Angelina, S.E.", jk: "Perempuan", jabatan: "Customer Service Officer", unit: "Layanan Nasabah & Teller", telp: "0822-7740-5519", status: "Kontrak" },
+            { nip: "BNK-042", nama: "Fikri Haikal, S.Kom.", jk: "Laki-laki", jabatan: "Mobile Banking Product Specialist", unit: "Digital Banking", telp: "0856-1190-8832", status: "Tetap" },
+            { nip: "BNK-043", nama: "Novianti Sari, S.E.", jk: "Perempuan", jabatan: "SME Relationship Manager", unit: "Kredit Komersial & UKM", telp: "0813-6602-4418", status: "Kontrak" },
+            { nip: "BNK-044", nama: "Reza Pahlevi, S.E.", jk: "Laki-laki", jabatan: "Treasury Operations Staff", unit: "Treasury & Pasar Uang", telp: "0821-5520-9914", status: "Tetap" },
+            { nip: "BNK-045", nama: "Shinta Damayanti, S.Psi.", jk: "Perempuan", jabatan: "Learning & Development Specialist", unit: "Human Capital", telp: "0857-8831-2209", status: "Kontrak" },
+            { nip: "BNK-046", nama: "Antonius Bria", jk: "Laki-laki", jabatan: "Banking Security Officer", unit: "Pengamanan & K3", telp: "0812-9910-6647", status: "Tetap" },
+            { nip: "BNK-047", nama: "Yuliana Tallo, S.Ak.", jk: "Perempuan", jabatan: "Loan Review & Collateral Staff", unit: "Divisi Kredit & Pembiayaan", telp: "0823-1180-7725", status: "Tetap" },
+            { nip: "BNK-048", nama: "Bima Sakti, S.E.", jk: "Laki-laki", jabatan: "Branch Service Officer", unit: "Operasional Cabang Utama", telp: "0852-3309-8816", status: "Kontrak" },
+            { nip: "BNK-049", nama: "Veronika Dhae, S.E.", jk: "Perempuan", jabatan: "Wealth Advisor", unit: "Wealth Management", telp: "0813-4421-0098", status: "Tetap" },
+            { nip: "BNK-050", nama: "Samuel Neno", jk: "Laki-laki", jabatan: "General Affairs & Logistic Staff", unit: "Umum & Logistik", telp: "0821-2290-4461", status: "Kontrak" }
+        ];
+
+        const kotaLahir = ["Jakarta", "Surabaya", "Bandung", "Denpasar", "Medan", "Makassar", "Kupang", "Semarang"];
+        const namaJalan = ["Jl. Jend. Sudirman Kav.", "Jl. M.H. Thamrin No.", "Jl. Asia Afrika No.", "Jl. Pemuda No.", "Jl. Diponegoro No.", "Jl. Ahmad Yani No."];
+        const daftarShift = ["Pagi / Operasional (07.30 - 15.30)", "Siang / Layanan Sore (12.00 - 20.00)", "Malam / Infrastruktur & Security (20.00 - 07.30)"];
+
+        function lengkapiProfilPegawai(p, idx) {
+            const num = idx + 1;
+            const slug = p.nama.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
+            const jbt = (p.jabatan || "").toLowerCase();
+
+            let pendidikan = "S1 Ekonomi / Manajemen";
+            let noStr = `LSP-PBK-2026-${String(1000 + num)}`;
+            let kompetensi = "Pelayanan Perbankan, Kepatuhan OJK & Manajemen Risiko";
+
+            if (jbt.includes("teller")) {
+                pendidikan = "S1 Akuntansi / Manajemen";
+                noStr = `CERT-TELLER-OJK-${String(2000 + num)}`;
+                kompetensi = "Transaksi Tunai & Non-Tunai, Verifikasi Keaslian Uang & Rekonsiliasi Kas";
+            } else if (jbt.includes("customer service") || jbt.includes("service")) {
+                pendidikan = "S1 Ilmu Komunikasi / Ekonomi";
+                noStr = `CERT-CS-PBK-${String(3000 + num)}`;
+                kompetensi = "Pembukaan Rekening, Layanan Pengaduan Nasabah & Edukasi Produk Dana";
+            } else if (jbt.includes("relationship manager") || jbt.includes("wealth") || jbt.includes("account officer")) {
+                pendidikan = "S1 / S2 Manajemen Keuangan";
+                noStr = `WAPERD-OJK-${String(4000 + num)}`;
+                kompetensi = "Akuisisi Nasabah, Portofolio Dana & Pembiayaan Komersial";
+            } else if (jbt.includes("credit") || jbt.includes("loan")) {
+                pendidikan = "S1 Akuntansi / Ekonomi";
+                noStr = `CERT-KREDIT-2026-${String(5000 + num)}`;
+                kompetensi = "Analisis Kelayakan Kredit, Valuasi Agunan & Manajemen NPL";
+            } else if (jbt.includes("treasury")) {
+                pendidikan = "S1 / S2 Keuangan (CFA / ACI)";
+                noStr = `ACI-DEALING-2026-${String(6000 + num)}`;
+                kompetensi = "Pasar Uang Antar Bank, Likuiditas & Manajemen Valuta Asing";
+            } else if (jbt.includes("compliance") || jbt.includes("risk") || jbt.includes("aml") || jbt.includes("auditor")) {
+                pendidikan = "S1 Hukum / Akuntansi";
+                noStr = `BSMR-MR2-2026-${String(7000 + num)}`;
+                kompetensi = "Manajemen Risiko Perbankan, APU-PPT & Audit Kepatuhan Regulasi OJK/BI";
+            } else if (jbt.includes("engineer") || jbt.includes("security") || jbt.includes("digital")) {
+                pendidikan = "S1 Teknik Informatika / Sistem Informasi";
+                noStr = `CERT-ITBANK-2026-${String(8000 + num)}`;
+                kompetensi = "Sistem Pembayaran Digital, Keamanan Siber Perbankan & Keandalan Core Banking";
+            } else if (jbt.includes("security officer")) {
+                pendidikan = "SMA / D3 Keamanan";
+                noStr = `GADA-PRATAMA-2026-${String(9000 + num)}`;
+                kompetensi = "Pengamanan Kantor Cabang, Pengawalan Kas & Tanggap Darurat";
+            }
+
+            const tgl = String((num % 27) + 1).padStart(2, "0");
+            const bln = String((num % 12) + 1).padStart(2, "0");
+            const thn = 1985 + (num % 15);
+            const blnGabung = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][num % 12];
+
+            return {
+                ...p,
+                ttl: p.ttl || `${kotaLahir[num % kotaLahir.length]}, ${tgl}-${bln}-${thn}`,
+                email: p.email || `${slug}@banknusantara.co.id`,
+                alamat: p.alamat || `${namaJalan[num % namaJalan.length]} ${10 + num}, Jakarta Selatan`,
+                pendidikan: p.pendidikan || pendidikan,
+                noStr: p.noStr || noStr,
+                kompetensi: p.kompetensi || kompetensi,
+                shift: p.shift || daftarShift[num % daftarShift.length],
+                tglGabung: p.tglGabung || `${(num % 25) + 1} ${blnGabung} ${2020 + (num % 6)}`
+            };
+        }
+
+        let semuaPegawai = [];
+
+        function muatSemuaDataPegawai() {
+            let tersimpan = [];
+            try {
+                tersimpan = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            } catch (_) {
+                tersimpan = [];
+            }
+
+            if (!Array.isArray(tersimpan) || tersimpan.length === 0) {
+                tersimpan = base50;
+            }
+
+            semuaPegawai = tersimpan.map((item, idx) => lengkapiProfilPegawai(item, idx));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(semuaPegawai));
+        }
+
+        function renderTabelPegawai(daftarTampil) {
+            const tbody = document.getElementById("tbodyPegawai");
+            const judul = document.getElementById("judulDaftarPegawai");
+
+            judul.textContent = `Daftar Pegawai Aktif (${daftarTampil.length} dari ${semuaPegawai.length} Pegawai)`;
+
+            if (daftarTampil.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            Data pegawai bank tidak ditemukan untuk kata kunci / filter tersebut.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = daftarTampil.map((p) => {
+                const badgeClass = p.status === "Kontrak" ? "kontrak" : "tetap";
+                return `
+                    <tr>
+                        <td>${p.nip}</td>
+                        <td>${p.nama}</td>
+                        <td>${p.jk || "-"}</td>
+                        <td>${p.jabatan}</td>
+                        <td>${p.unit}</td>
+                        <td>${p.telp || "-"}</td>
+                        <td><span class="badge ${badgeClass}">${p.status}</span></td>
+                        <td>
+                            <button type="button" class="btn-detail" onclick="bukaProfilPegawai('${p.nip}')">
+                                Profil & Personil
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function terapkanPencarian() {
+            const keyword = document.getElementById("inputCariPegawai").value.toLowerCase().trim();
+            const unitFilter = document.getElementById("filterUnit").value;
+            const statusFilter = document.getElementById("filterStatus").value;
+
+            const hasil = semuaPegawai.filter((p) => {
+                const cocokKata =
+                    !keyword ||
+                    (p.nip && p.nip.toLowerCase().includes(keyword)) ||
+                    (p.nama && p.nama.toLowerCase().includes(keyword)) ||
+                    (p.jabatan && p.jabatan.toLowerCase().includes(keyword)) ||
+                    (p.unit && p.unit.toLowerCase().includes(keyword)) ||
+                    (p.noStr && p.noStr.toLowerCase().includes(keyword)) ||
+                    (p.kompetensi && p.kompetensi.toLowerCase().includes(keyword)) ||
+                    (p.alamat && p.alamat.toLowerCase().includes(keyword));
+
+                const cocokUnit = !unitFilter || p.unit === unitFilter;
+                const cocokStatus = !statusFilter || p.status === statusFilter;
+
+                return cocokKata && cocokUnit && cocokStatus;
+            });
+
+            renderTabelPegawai(hasil);
+        }
+
+        function bukaProfilPegawai(nip) {
+            const p = semuaPegawai.find((item) => item.nip === nip);
+            if (!p) return;
+
+            document.getElementById("modalNama").textContent = p.nama;
+            document.getElementById("modalSubjudul").textContent = `${p.nip} • ${p.jabatan} • ${p.unit} (${p.status})`;
+            document.getElementById("detNip").textContent = p.nip;
+            document.getElementById("detJk").textContent = p.jk || "-";
+            document.getElementById("detTtl").textContent = p.ttl || "-";
+            document.getElementById("detTelp").textContent = p.telp || "-";
+            document.getElementById("detEmail").textContent = p.email || "-";
+            document.getElementById("detAlamat").textContent = p.alamat || "-";
+            document.getElementById("detUnit").textContent = p.unit || "-";
+            document.getElementById("detJabatan").textContent = p.jabatan || "-";
+            document.getElementById("detPendidikan").textContent = p.pendidikan || "-";
+            document.getElementById("detStr").textContent = p.noStr || "-";
+            document.getElementById("detKompetensi").textContent = p.kompetensi || "-";
+            document.getElementById("detShiftGabung").textContent = `${p.shift || "-"} • Sejak ${p.tglGabung || "-"}`;
+
+            document.getElementById("profileOverlay").classList.remove("hidden");
+        }
+
+        function tampilkanInfoLogin() {
+            const rawLogin = localStorage.getItem(LOGIN_KEY);
+            const userInfoEl = document.querySelector(".user-info");
+            if (rawLogin && userInfoEl) {
+                try {
+                    const sesi = JSON.parse(rawLogin);
+                    if (sesi && sesi.username) {
+                        userInfoEl.textContent = `${sesi.role || "Admin Human Capital"} (${sesi.username})`;
+                    }
+                } catch (_) {}
+            }
+
+            document.querySelectorAll('a[href="login.html"]').forEach((link) => {
+                link.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    localStorage.removeItem(LOGIN_KEY);
+                    window.location.href = "login.html";
+                });
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            tampilkanInfoLogin();
+            muatSemuaDataPegawai();
+            renderTabelPegawai(semuaPegawai);
+
+            document.getElementById("inputCariPegawai").addEventListener("input", terapkanPencarian);
+            document.getElementById("filterUnit").addEventListener("change", terapkanPencarian);
+            document.getElementById("filterStatus").addEventListener("change", terapkanPencarian);
+
+            const overlay = document.getElementById("profileOverlay");
+            document.getElementById("btnCloseProfile").addEventListener("click", () => overlay.classList.add("hidden"));
+            overlay.addEventListener("click", (e) => {
+                if (e.target === overlay) overlay.classList.add("hidden");
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SIMPEG Bank Nusantara Sejahtera</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-logout {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .btn-logout:hover {
+            background: #fecaca;
+        }
+        .btn-switch-login {
+            background: #e0f2fe;
+            color: #075985;
+        }
+        .btn-switch-login:hover {
+            background: #bae6fd;
+        }
+
+        /* Overlay Login di Dashboard */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        .login-overlay.hidden {
+            display: none;
+        }
+        .login-modal {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            box-sizing: border-box;
+        }
+        .login-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+        .login-modal-header h2 {
+            margin: 0 0 4px;
+            font-size: 20px;
+            color: #0f172a;
+        }
+        .login-modal-header p {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+        .btn-close-login {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            line-height: 1;
+            color: #64748b;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+        .btn-close-login:hover {
+            color: #0f172a;
+        }
+        .login-modal .form-group {
+            margin-bottom: 14px;
+        }
+        .login-modal label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .login-modal input,
+        .login-modal select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .login-modal .btn {
+            width: 100%;
+            text-align: center;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .login-error {
+            display: none;
+            margin-bottom: 12px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Panel Login di Dashboard -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-modal">
+            <div class="login-modal-header">
+                <div>
+                    <h2>Login SIMPEG Bank</h2>
+                    <p>Bank Nusantara Sejahtera</p>
+                </div>
+                <button type="button" id="btnCloseLogin" class="btn-close-login" title="Tutup">&times;</button>
+            </div>
+
+            <div id="loginError" class="login-error">Username dan password wajib diisi.</div>
+
+            <form id="dashboardLoginForm">
+                <div class="form-group">
+                    <label for="dashUsername">Username</label>
+                    <input type="text" id="dashUsername" placeholder="Contoh: admin.hc" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="dashPassword">Password</label>
+                    <input type="password" id="dashPassword" placeholder="Masukkan password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="dashRole">Jabatan / Peran</label>
+                    <select id="dashRole">
+                        <option value="Admin Human Capital">Admin Human Capital</option>
+                        <option value="Branch Manager">Branch Manager</option>
+                        <option value="HR Operations Officer">HR Operations Officer</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Masuk ke Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h2>SIMPEG BANK</h2>
+            <p class="subtitle">Bank Nusantara Sejahtera</p>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="active">Dashboard</a></li>
+                    <li><a href="pegawai.html">Data Pegawai</a></li>
+                    <li><a href="tambah-pegawai.html">Tambah Pegawai</a></li>
+                    <li><a href="absensi.html">Absensi & Shift</a></li>
+                    <li><a href="#" id="menuLoginBtn">Login / Ganti Akun</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <h1>Dashboard Kepegawaian Bank</h1>
+                <div class="header-actions">
+                    <div class="user-info" id="userInfo">Admin Human Capital</div>
+                    <button type="button" id="btnOpenLogin" class="btn-sm btn-switch-login">Login</button>
+                    <button type="button" id="btnLogout" class="btn-sm btn-logout">Logout</button>
+                </div>
+            </header>
+
+            <section class="cards">
+                <div class="card">
+                    <h3>Total Pegawai</h3>
+                    <p class="number" id="totalPegawai">50</p>
+                </div>
+                <div class="card">
+                    <h3>Pegawai Tetap</h3>
+                    <p class="number" id="pegawaiTetap">30</p>
+                </div>
+                <div class="card">
+                    <h3>Pegawai Kontrak</h3>
+                    <p class="number" id="pegawaiKontrak">20</p>
+                </div>
+            </section>
+
+            <section class="content-box">
+                <div class="box-header">
+                    <h2>Pegawai Baru Bergabung</h2>
+                    <a href="pegawai.html" class="btn">Lihat Semua Pegawai</a>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NIP</th>
+                            <th>Nama Lengkap</th>
+                            <th>Jabatan</th>
+                            <th>Unit / Cabang</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPegawaiBaru"></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "simpeg_bank_pegawai_v1";
+        const LOGIN_KEY = "simpeg_bank_login_v1";
+
+        const dataAwal50 = [
+            { nip: "BNK-001", nama: "Putri Gracia, S.E., M.B.A.", jk: "Perempuan", jabatan: "Relationship Manager Priority", unit: "Wealth Management", telp: "0812-3456-7890", status: "Tetap" },
+            { nip: "BNK-002", nama: "Ledy Oktavia, S.Ak.", jk: "Perempuan", jabatan: "Senior Teller", unit: "Layanan Nasabah & Teller", telp: "0857-9270-0930", status: "Tetap" },
+            { nip: "BNK-003", nama: "Odi Kase, S.Kom.", jk: "Laki-laki", jabatan: "Core Banking Engineer", unit: "IT Banking & Infrastruktur", telp: "0812-3456-7811", status: "Kontrak" },
+            { nip: "BNK-004", nama: "Maria Goreti, S.E.", jk: "Perempuan", jabatan: "Customer Service Officer", unit: "Layanan Nasabah & Teller", telp: "0821-4455-6677", status: "Tetap" },
+            { nip: "BNK-005", nama: "Yohanes Bosco, S.E.", jk: "Laki-laki", jabatan: "Credit Analyst", unit: "Divisi Kredit & Pembiayaan", telp: "0852-9988-7766", status: "Kontrak" },
+            { nip: "BNK-006", nama: "Hendra Wijaya, S.E., M.M.", jk: "Laki-laki", jabatan: "Branch Operations Manager", unit: "Operasional Cabang Utama", telp: "0813-2201-4410", status: "Tetap" },
+            { nip: "BNK-007", nama: "Ratna Kusuma, S.H., M.Kn.", jk: "Perempuan", jabatan: "Legal & Compliance Officer", unit: "Kepatuhan & Risiko", telp: "0812-8810-3321", status: "Tetap" },
+            { nip: "BNK-008", nama: "Sari Lestari, S.Ak.", jk: "Perempuan", jabatan: "Teller", unit: "Layanan Nasabah & Teller", telp: "0853-4190-2214", status: "Tetap" },
+            { nip: "BNK-009", nama: "Budi Saputra, S.E.", jk: "Laki-laki", jabatan: "Commercial Account Officer", unit: "Kredit Komersial & UKM", telp: "0821-7730-9182", status: "Kontrak" },
+            { nip: "BNK-010", nama: "Mega Puspita, S.E.", jk: "Perempuan", jabatan: "Customer Service Officer", unit: "Layanan Nasabah & Teller", telp: "0813-5509-1287", status: "Tetap" },
+            { nip: "BNK-011", nama: "Dimas Pratama, S.E., CFA", jk: "Laki-laki", jabatan: "Treasury Dealer", unit: "Treasury & Pasar Uang", telp: "0822-3019-4482", status: "Tetap" },
+            { nip: "BNK-012", nama: "Rina Nugroho, S.Ak.", jk: "Perempuan", jabatan: "Loan Administration Staff", unit: "Divisi Kredit & Pembiayaan", telp: "0856-8812-3094", status: "Kontrak" },
+            { nip: "BNK-013", nama: "Fajar Hidayat, S.E., CIA", jk: "Laki-laki", jabatan: "Internal Auditor", unit: "Audit Internal", telp: "0812-9043-1128", status: "Tetap" },
+            { nip: "BNK-014", nama: "Wulan Maharani, S.Kom.", jk: "Perempuan", jabatan: "IT Security & Fraud Analyst", unit: "IT Banking & Infrastruktur", telp: "0857-3319-8840", status: "Kontrak" },
+            { nip: "BNK-015", nama: "Agung Kurniawan, S.E.", jk: "Laki-laki", jabatan: "Clearing & Settlement Officer", unit: "Operasional & kliring", telp: "0821-6094-7712", status: "Tetap" },
+            { nip: "BNK-016", nama: "Nadia Setyawati, S.Psi.", jk: "Perempuan", jabatan: "Human Capital Partner", unit: "Human Capital", telp: "0813-7741-2095", status: "Kontrak" },
+            { nip: "BNK-017", nama: "Taufik Ramadhan, S.E., Ak.", jk: "Laki-laki", jabatan: "Financial & Accounting Officer", unit: "Akuntansi & Keuangan", telp: "0852-1190-6634", status: "Tetap" },
+            { nip: "BNK-018", nama: "Yanti Anggraini, S.E.", jk: "Perempuan", jabatan: "Teller", unit: "Layanan Nasabah & Teller", telp: "0812-4490-8821", status: "Tetap" },
+            { nip: "BNK-019", nama: "Rizky Permana, S.E.", jk: "Laki-laki", jabatan: "Credit Recovery Officer", unit: "Kredit Komersial & UKM", telp: "0858-2041-9930", status: "Kontrak" },
+            { nip: "BNK-020", nama: "Ayu Utami, S.E.", jk: "Perempuan", jabatan: "Priority Banker", unit: "Wealth Management", telp: "0823-9104-5529", status: "Tetap" },
+            { nip: "BNK-021", nama: "Wahyu Santoso", jk: "Laki-laki", jabatan: "General Affairs & Logistic Staff", unit: "Umum & Logistik", telp: "0812-6671-3048", status: "Kontrak" },
+            { nip: "BNK-022", nama: "Melani Susanti", jk: "Perempuan", jabatan: "Branch Service Support", unit: "Operasional Cabang Utama", telp: "0857-4902-1183", status: "Kontrak" },
+            { nip: "BNK-023", nama: "Dian Pratiwi, S.E.", jk: "Perempuan", jabatan: "Trade Finance Specialist", unit: "Treasury & Pasar Uang", telp: "0821-8840-2261", status: "Tetap" },
+            { nip: "BNK-024", nama: "Arif Rahman", jk: "Laki-laki", jabatan: "Banking Security Officer", unit: "Pengamanan & K3", telp: "0813-3098-7745", status: "Tetap" },
+            { nip: "BNK-025", nama: "Citra Wulandari, S.Ak.", jk: "Perempuan", jabatan: "AML & KYC Analyst", unit: "Kepatuhan & Risiko", telp: "0852-7741-9023", status: "Kontrak" },
+            { nip: "BNK-026", nama: "Bayu Laksono, S.E., M.M.", jk: "Laki-laki", jabatan: "Senior Credit Analyst", unit: "Divisi Kredit & Pembiayaan", telp: "0812-1908-4456", status: "Tetap" },
+            { nip: "BNK-027", nama: "Putri Handayani, S.E.", jk: "Perempuan", jabatan: "Customer Service Officer", unit: "Layanan Nasabah & Teller", telp: "0856-9012-3347", status: "Tetap" },
+            { nip: "BNK-028", nama: "Eko Prasetyo, S.Kom.", jk: "Laki-laki", jabatan: "ATM & EDC Support Engineer", unit: "IT Banking & Infrastruktur", telp: "0822-6619-0084", status: "Kontrak" },
+            { nip: "BNK-029", nama: "Kevin Wijaya, S.E.", jk: "Laki-laki", jabatan: "Corporate Relationship Manager", unit: "Kredit Komersial & UKM", telp: "0813-8821-5509", status: "Tetap" },
+            { nip: "BNK-030", nama: "Dewi Kartika, S.Ak.", jk: "Perempuan", jabatan: "Teller", unit: "Layanan Nasabah & Teller", telp: "0857-1102-8849", status: "Kontrak" },
+            { nip: "BNK-031", nama: "Ilham Mahendra, S.Kom.", jk: "Laki-laki", jabatan: "Data & Digital Banking Analyst", unit: "Digital Banking", telp: "0821-3349-1120", status: "Tetap" },
+            { nip: "BNK-032", nama: "Siti Rahmawati, S.E.", jk: "Perempuan", jabatan: "Branch Operations Staff", unit: "Operasional Cabang Utama", telp: "0812-7710-9943", status: "Tetap" },
+            { nip: "BNK-033", nama: "Bagus Firmansyah, S.E.", jk: "Laki-laki", jabatan: "Consumer Loan Officer", unit: "Divisi Kredit & Pembiayaan", telp: "0853-9901-4428", status: "Kontrak" },
+            { nip: "BNK-034", nama: "Nurul Hidayah, S.Ak.", jk: "Perempuan", jabatan: "Risk Management Analyst", unit: "Kepatuhan & Risiko", telp: "0823-4410-8872", status: "Tetap" },
+            { nip: "BNK-035", nama: "Rendi Setiawan", jk: "Laki-laki", jabatan: "Banking Security Officer", unit: "Pengamanan & K3", telp: "0812-5541-2290", status: "Kontrak" },
+            { nip: "BNK-036", nama: "Lina Marlina, S.E.", jk: "Perempuan", jabatan: "Remittance & Kliring Officer", unit: "Operasional & kliring", telp: "0857-6620-3381", status: "Tetap" },
+            { nip: "BNK-037", nama: "Anisa Rahma, S.E., M.Ak.", jk: "Perempuan", jabatan: "Senior Internal Auditor", unit: "Audit Internal", telp: "0813-1129-6604", status: "Tetap" },
+            { nip: "BNK-038", nama: "Dodi Ardiansyah", jk: "Laki-laki", jabatan: "General Affairs & Logistic Staff", unit: "Umum & Logistik", telp: "0821-9087-3312", status: "Kontrak" },
+            { nip: "BNK-039", nama: "Maya Oktaviani, S.E.", jk: "Perempuan", jabatan: "Teller", unit: "Layanan Nasabah & Teller", telp: "0852-4419-7708", status: "Tetap" },
+            { nip: "BNK-040", nama: "Galih Prakoso, S.E.", jk: "Laki-laki", jabatan: "Tax & Budget Staff", unit: "Akuntansi & Keuangan", telp: "0812-3380-1194", status: "Tetap" },
+            { nip: "BNK-041", nama: "Klara Angelina, S.E.", jk: "Perempuan", jabatan: "Customer Service Officer", unit: "Layanan Nasabah & Teller", telp: "0822-7740-5519", status: "Kontrak" },
+            { nip: "BNK-042", nama: "Fikri Haikal, S.Kom.", jk: "Laki-laki", jabatan: "Mobile Banking Product Specialist", unit: "Digital Banking", telp: "0856-1190-8832", status: "Tetap" },
+            { nip: "BNK-043", nama: "Novianti Sari, S.E.", jk: "Perempuan", jabatan: "SME Relationship Manager", unit: "Kredit Komersial & UKM", telp: "0813-6602-4418", status: "Kontrak" },
+            { nip: "BNK-044", nama: "Reza Pahlevi, S.E.", jk: "Laki-laki", jabatan: "Treasury Operations Staff", unit: "Treasury & Pasar Uang", telp: "0821-5520-9914", status: "Tetap" },
+            { nip: "BNK-045", nama: "Shinta Damayanti, S.Psi.", jk: "Perempuan", jabatan: "Learning & Development Specialist", unit: "Human Capital", telp: "0857-8831-2209", status: "Kontrak" },
+            { nip: "BNK-046", nama: "Antonius Bria", jk: "Laki-laki", jabatan: "Banking Security Officer", unit: "Pengamanan & K3", telp: "0812-9910-6647", status: "Tetap" },
+            { nip: "BNK-047", nama: "Yuliana Tallo, S.Ak.", jk: "Perempuan", jabatan: "Loan Review & Collateral Staff", unit: "Divisi Kredit & Pembiayaan", telp: "0823-1180-7725", status: "Tetap" },
+            { nip: "BNK-048", nama: "Bima Sakti, S.E.", jk: "Laki-laki", jabatan: "Branch Service Officer", unit: "Operasional Cabang Utama", telp: "0852-3309-8816", status: "Kontrak" },
+            { nip: "BNK-049", nama: "Veronika Dhae, S.E.", jk: "Perempuan", jabatan: "Wealth Advisor", unit: "Wealth Management", telp: "0813-4421-0098", status: "Tetap" },
+            { nip: "BNK-050", nama: "Samuel Neno", jk: "Laki-laki", jabatan: "General Affairs & Logistic Staff", unit: "Umum & Logistik", telp: "0821-2290-4461", status: "Kontrak" }
+        ];
+
+        function getDaftarPegawai() {
+            const tersimpan = localStorage.getItem(STORAGE_KEY);
+            if (!tersimpan) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataAwal50));
+                return dataAwal50;
+            }
+            try {
+                const parsed = JSON.parse(tersimpan);
+                return Array.isArray(parsed) && parsed.length > 0 ? parsed : dataAwal50;
+            } catch (_) {
+                return dataAwal50;
+            }
+        }
+
+        function updateStatusLoginUI() {
+            const userInfoEl = document.getElementById("userInfo");
+            const loginOverlay = document.getElementById("loginOverlay");
+            const rawLogin = localStorage.getItem(LOGIN_KEY);
+
+            if (rawLogin) {
+                try {
+                    const sesi = JSON.parse(rawLogin);
+                    if (sesi && sesi.username) {
+                        userInfoEl.textContent = `${sesi.role || "Admin Human Capital"} (${sesi.username})`;
+                        loginOverlay.classList.add("hidden");
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            userInfoEl.textContent = "Tamu (Belum Login)";
+            loginOverlay.classList.remove("hidden");
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            updateStatusLoginUI();
+
+            const daftar = getDaftarPegawai();
+            const total = daftar.length;
+            const tetap = daftar.filter((p) => p.status === "Tetap").length;
+            const kontrak = daftar.filter((p) => p.status === "Kontrak").length;
+
+            document.getElementById("totalPegawai").textContent = total;
+            document.getElementById("pegawaiTetap").textContent = tetap;
+            document.getElementById("pegawaiKontrak").textContent = kontrak;
+
+            const terbaru = daftar.length > 50
+                ? daftar.slice(-5).reverse()
+                : daftar.slice(0, 5);
+
+            const tbody = document.getElementById("tbodyPegawaiBaru");
+            tbody.innerHTML = terbaru.map((p) => `
+                <tr>
+                    <td>${p.nip}</td>
+                    <td>${p.nama}</td>
+                    <td>${p.jabatan}</td>
+                    <td>${p.unit}</td>
+                    <td><span class="badge ${p.status === "Tetap" ? "tetap" : "kontrak"}">${p.status}</span></td>
+                </tr>
+            `).join("");
+
+            const loginOverlay = document.getElementById("loginOverlay");
+            const loginForm = document.getElementById("dashboardLoginForm");
+            const loginError = document.getElementById("loginError");
+
+            document.getElementById("btnOpenLogin").addEventListener("click", function () {
+                loginError.style.display = "none";
+                loginOverlay.classList.remove("hidden");
+            });
+
+            document.getElementById("menuLoginBtn").addEventListener("click", function (e) {
+                e.preventDefault();
+                loginError.style.display = "none";
+                loginOverlay.classList.remove("hidden");
+            });
+
+            document.getElementById("btnCloseLogin").addEventListener("click", function () {
+                loginOverlay.classList.add("hidden");
+            });
+
+            loginForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const username = document.getElementById("dashUsername").value.trim();
+                const password = document.getElementById("dashPassword").value.trim();
+                const role = document.getElementById("dashRole").value;
+
+                if (!username || !password) {
+                    loginError.style.display = "block";
+                    return;
+                }
+
+                loginError.style.display = "none";
+                localStorage.setItem(LOGIN_KEY, JSON.stringify({
+                    username,
+                    role,
+                    loginAt: new Date().toISOString()
+                }));
+
+                updateStatusLoginUI();
+                loginForm.reset();
+            });
+
+            document.getElementById("btnLogout").addEventListener("click", function () {
+                localStorage.removeItem(LOGIN_KEY);
+                updateStatusLoginUI();
+            });
+        });
+    </script>
+</body>
+</html>
